@@ -183,6 +183,10 @@ describe.each<
     expect(result!.basename).toEqual(fileName);
   });
 
+  it('gets the unit of its period', () => {
+    expect(sut.getUnit()).toEqual(unit);
+  });
+
   it('gets next date', () => {
     expect(sut.getNextDate()).toEqual(moment().startOf(unit).add(1, unit));
   });

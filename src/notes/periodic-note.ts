@@ -1,4 +1,4 @@
-import { Moment } from 'moment';
+import { Moment, unitOfTime } from 'moment';
 import { moment, TAbstractFile, type TFile } from 'obsidian';
 import { getAllNotes } from './get-all-notes';
 
@@ -45,8 +45,24 @@ export function checkCreateTime(file: TFile): boolean {
 export abstract class PeriodicNote {
   constructor(private config: PeriodicNoteConfig) {}
 
-  private getDate(): Moment {
-    return moment().startOf(this.config.unit);
+  /**
+   * Gets the moment unit that this note's period starts and ends on.
+   * Use this rather than assuming a unit, as weekly notes can follow either the
+   * locale's week or the ISO week, depending on their format.
+   *
+   * @returns The unit, for use with moment's startOf and endOf
+   * @example
+   * ```typescript
+   * const weekly = new WeeklyNote();
+   * const lastDay = moment().endOf(weekly.getUnit());
+   * ```
+   */
+  getUnit(): unitOfTime.StartOf {
+    return this.config.unit;
+  }
+
+  protected getDate(): Moment {
+    return moment().startOf(this.getUnit());
   }
 
   /**
@@ -60,8 +76,8 @@ export abstract class PeriodicNote {
    * ```
    */
   async create(): Promise<TFile> {
-    const start: Moment = this.getDate().clone().startOf(this.config.unit);
-    const note = await this.config.createNote(start);
+    const date: Moment = this.getDate();
+    const note = await this.config.createNote(date);
     if (!note) {
       throw new Error(`Failed to create ${this.config.unit} note`);
     }
@@ -152,11 +168,7 @@ export abstract class PeriodicNote {
    * ```
    */
   isPresent(): boolean {
-    const start: Moment = this.getDate().clone().startOf(this.config.unit);
-    const allNotes: Record<string, TFile> = getAllNotes(this.config.unit);
-    const note: TFile | undefined = this.config.getNote(start, allNotes);
-
-    return !!note;
+    return !!this.getCurrent();
   }
 
   /**

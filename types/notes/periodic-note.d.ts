@@ -1,4 +1,4 @@
-import { Moment } from 'moment';
+import { Moment, unitOfTime } from 'moment';
 import { TAbstractFile, type TFile } from 'obsidian';
 /**
  * The unit of time that each note type covers
@@ -36,7 +36,20 @@ export declare function checkCreateTime(file: TFile): boolean;
 export declare abstract class PeriodicNote {
     private config;
     constructor(config: PeriodicNoteConfig);
-    private getDate;
+    /**
+     * Gets the moment unit that this note's period starts and ends on.
+     * Use this rather than assuming a unit, as weekly notes can follow either the
+     * locale's week or the ISO week, depending on their format.
+     *
+     * @returns The unit, for use with moment's startOf and endOf
+     * @example
+     * ```typescript
+     * const weekly = new WeeklyNote();
+     * const lastDay = moment().endOf(weekly.getUnit());
+     * ```
+     */
+    getUnit(): unitOfTime.StartOf;
+    protected getDate(): Moment;
     /**
      * Creates a new periodic note for the current time period.
      *
