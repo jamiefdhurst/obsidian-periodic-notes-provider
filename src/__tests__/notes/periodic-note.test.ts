@@ -6,16 +6,17 @@ import { WeeklyNote } from '../../notes/weekly';
 import { MonthlyNote } from '../../notes/monthly';
 import { QuarterlyNote } from '../../notes/quarterly';
 import { YearlyNote } from '../../notes/yearly';
+import { getAllNotes } from '../../notes/get-all-notes';
 import { checkCreateTime, PeriodicNote } from '../../notes/periodic-note';
 
 jest.mock('obsidian');
 jest.mock('obsidian-daily-notes-interface');
+jest.mock('../../notes/get-all-notes');
 
 type PeriodicNoteConstructor = new () => PeriodicNote;
 
 interface PeriodicNoteFunctions {
   create: jest.MockedFunction<any>;
-  getAll: jest.MockedFunction<any>;
   get: jest.MockedFunction<any>;
 }
 
@@ -56,9 +57,6 @@ describe.each<
       create: dailyNotesInterface.createDailyNote as jest.MockedFunction<
         typeof dailyNotesInterface.createDailyNote
       >,
-      getAll: dailyNotesInterface.getAllDailyNotes as jest.MockedFunction<
-        typeof dailyNotesInterface.getAllDailyNotes
-      >,
       get: dailyNotesInterface.getDailyNote as jest.MockedFunction<
         typeof dailyNotesInterface.getDailyNote
       >,
@@ -71,9 +69,6 @@ describe.each<
     {
       create: dailyNotesInterface.createWeeklyNote as jest.MockedFunction<
         typeof dailyNotesInterface.createWeeklyNote
-      >,
-      getAll: dailyNotesInterface.getAllWeeklyNotes as jest.MockedFunction<
-        typeof dailyNotesInterface.getAllWeeklyNotes
       >,
       get: dailyNotesInterface.getWeeklyNote as jest.MockedFunction<
         typeof dailyNotesInterface.getWeeklyNote
@@ -88,9 +83,6 @@ describe.each<
       create: dailyNotesInterface.createMonthlyNote as jest.MockedFunction<
         typeof dailyNotesInterface.createMonthlyNote
       >,
-      getAll: dailyNotesInterface.getAllMonthlyNotes as jest.MockedFunction<
-        typeof dailyNotesInterface.getAllMonthlyNotes
-      >,
       get: dailyNotesInterface.getMonthlyNote as jest.MockedFunction<
         typeof dailyNotesInterface.getMonthlyNote
       >,
@@ -103,9 +95,6 @@ describe.each<
     {
       create: dailyNotesInterface.createQuarterlyNote as jest.MockedFunction<
         typeof dailyNotesInterface.createQuarterlyNote
-      >,
-      getAll: dailyNotesInterface.getAllQuarterlyNotes as jest.MockedFunction<
-        typeof dailyNotesInterface.getAllQuarterlyNotes
       >,
       get: dailyNotesInterface.getQuarterlyNote as jest.MockedFunction<
         typeof dailyNotesInterface.getQuarterlyNote
@@ -120,21 +109,17 @@ describe.each<
       create: dailyNotesInterface.createYearlyNote as jest.MockedFunction<
         typeof dailyNotesInterface.createYearlyNote
       >,
-      getAll: dailyNotesInterface.getAllYearlyNotes as jest.MockedFunction<
-        typeof dailyNotesInterface.getAllYearlyNotes
-      >,
       get: dailyNotesInterface.getYearlyNote as jest.MockedFunction<
         typeof dailyNotesInterface.getYearlyNote
       >,
     },
   ],
 ])('%s', (name, NoteClass, unit, fns) => {
-  let mockGetAllNotes: jest.MockedFunction<any>;
+  const mockGetAllNotes = getAllNotes as jest.MockedFunction<typeof getAllNotes>;
   let sut: PeriodicNote;
 
   beforeEach(() => {
     const emptyRecord: Record<string, TFile> = {};
-    mockGetAllNotes = fns.getAll;
     mockGetAllNotes.mockReturnValue(emptyRecord);
 
     sut = new NoteClass();

@@ -1,13 +1,16 @@
-import { Moment, unitOfTime } from 'moment';
+import { Moment } from 'moment';
 import { TAbstractFile, type TFile } from 'obsidian';
+/**
+ * The unit of time that each note type covers
+ */
+export type PeriodicNoteUnit = 'day' | 'week' | 'month' | 'quarter' | 'year';
 /**
  * Configuration for a periodic note type
  */
 interface PeriodicNoteConfig {
-    unit: unitOfTime.DurationConstructor;
+    unit: PeriodicNoteUnit;
     maxPrevious: number;
     createNote: (date: Moment) => Promise<TFile | undefined>;
-    getAllNotes: () => Record<string, TFile>;
     getNote: (date: Moment, allNotes: Record<string, TFile>) => TFile | undefined;
 }
 /**

@@ -1,16 +1,21 @@
-import { Moment, unitOfTime } from 'moment';
+import { Moment } from 'moment';
 import { moment, TAbstractFile, type TFile } from 'obsidian';
+import { getAllNotes } from './get-all-notes';
 
 const CREATE_TIME_GAP_MS = 15000;
+
+/**
+ * The unit of time that each note type covers
+ */
+export type PeriodicNoteUnit = 'day' | 'week' | 'month' | 'quarter' | 'year';
 
 /**
  * Configuration for a periodic note type
  */
 interface PeriodicNoteConfig {
-  unit: unitOfTime.DurationConstructor;
+  unit: PeriodicNoteUnit;
   maxPrevious: number;
   createNote: (date: Moment) => Promise<TFile | undefined>;
-  getAllNotes: () => Record<string, TFile>;
   getNote: (date: Moment, allNotes: Record<string, TFile>) => TFile | undefined;
 }
 
@@ -75,7 +80,7 @@ export abstract class PeriodicNote {
    * ```
    */
   getAllPaths(): string[] {
-    const allNotes: Record<string, TFile> = this.config.getAllNotes();
+    const allNotes: Record<string, TFile> = getAllNotes(this.config.unit);
 
     return Object.entries(allNotes).map(([_, file]) => file.path);
   }
@@ -91,7 +96,7 @@ export abstract class PeriodicNote {
    * ```
    */
   getCurrent(): TFile | undefined {
-    return this.config.getNote(this.getDate(), this.config.getAllNotes());
+    return this.config.getNote(this.getDate(), getAllNotes(this.config.unit));
   }
 
   /**
@@ -124,7 +129,7 @@ export abstract class PeriodicNote {
   getPrevious(): TFile | undefined {
     let date: Moment = this.getDate().clone().subtract(1, this.config.unit);
     const limit = date.clone().subtract(this.config.maxPrevious, this.config.unit);
-    const allNotes: Record<string, TFile> = this.config.getAllNotes();
+    const allNotes: Record<string, TFile> = getAllNotes(this.config.unit);
     let note: TFile | undefined;
     do {
       note = this.config.getNote(date, allNotes);
@@ -148,7 +153,7 @@ export abstract class PeriodicNote {
    */
   isPresent(): boolean {
     const start: Moment = this.getDate().clone().startOf(this.config.unit);
-    const allNotes: Record<string, TFile> = this.config.getAllNotes();
+    const allNotes: Record<string, TFile> = getAllNotes(this.config.unit);
     const note: TFile | undefined = this.config.getNote(start, allNotes);
 
     return !!note;
@@ -168,7 +173,10 @@ export abstract class PeriodicNote {
    * ```
    */
   isValid(file: TAbstractFile): boolean {
-    const note: TFile | undefined = this.config.getNote(this.getDate(), this.config.getAllNotes());
+    const note: TFile | undefined = this.config.getNote(
+      this.getDate(),
+      getAllNotes(this.config.unit)
+    );
 
     if (!note) {
       return false;
