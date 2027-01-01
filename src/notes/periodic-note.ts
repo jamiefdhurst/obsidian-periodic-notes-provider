@@ -1,5 +1,6 @@
 import { Moment, unitOfTime } from 'moment';
 import { moment, TAbstractFile, type TFile } from 'obsidian';
+import { getPeriodicNoteSettings } from 'obsidian-daily-notes-interface';
 import { getAllNotes } from './get-all-notes';
 
 const CREATE_TIME_GAP_MS = 15000;
@@ -87,7 +88,8 @@ export abstract class PeriodicNote {
     const date: Moment = this.getNamingDate();
     const note = await this.config.createNote(date);
     if (!note) {
-      throw new Error(`Failed to create ${this.config.unit} note`);
+      const name = date.format(getPeriodicNoteSettings(this.config.unit)?.format);
+      throw new Error(`Failed to create ${this.config.unit} note '${name}'`);
     }
     return note;
   }

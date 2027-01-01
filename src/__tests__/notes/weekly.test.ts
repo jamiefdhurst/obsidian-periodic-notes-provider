@@ -113,4 +113,12 @@ describe('WeeklyNote', () => {
 
     expect(sut.getUnit()).toEqual('week');
   });
+
+  it('names the note that could not be created', async () => {
+    useFormat('GGGG-[W]WW', 'en');
+    travelTo('2026-12-28');
+    await sut.create();
+
+    await expect(sut.create()).rejects.toThrow("Failed to create week note '2026-W53'");
+  });
 });
