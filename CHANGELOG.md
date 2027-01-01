@@ -5,12 +5,54 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2027-01-01
+
+### Added
+
+- feat: expose the unit that a note's period is measured in (9ba5bf9)
+
+### Fixed
+
+- fix: find existing notes without the Periodic Notes plugin (c0f111e)
+- fix: name weekly notes from the week that their format uses (e78a07b)
+- fix: include the note's name when it cannot be created (97c0643)
+- (15d0b11)
+
+### Other
+
+- chore(deps-dev): bump the dev-dependencies group with 6 updates (2f5818e)
+- (3e77d4c)
+- chore(deps-dev): bump the dev-dependencies group with 11 updates (86e8fb4)
+- (e762921)
+- chore(deps-dev): bump brace-expansion from 2.1.4 to 2.1.7 (af57930)
+- (5ea873d)
+- chore(deps-dev): bump @humanfs/node from 0.16.7 to 0.16.8 (4074a3e)
+- (a708a25)
+- chore(deps-dev): bump handlebars from 4.7.9 to 4.7.10 (6b5a4ad)
+- (4dfd3d7)
+- chore(deps-dev): bump the dev-dependencies group with 6 updates (527042f)
+- (1518651)
+- chore(deps-dev): bump the dev-dependencies group with 8 updates (1cf1914)
+- (bc6b535)
+- chore(deps-dev): bump cross-spawn from 7.0.6 to 7.1.2 (3ac0094)
+- (19bbcf1)
+- chore(deps-dev): bump the dev-dependencies group with 7 updates (c5a2d43)
+- (7407fca)
+- chore: bump js-yaml from 3.15.2 to 3.15.3 (ba9869c)
+- (e3f181b)
+- chore(deps-dev): bump ws from 8.22.0 to 8.23.4 (5d84eaa)
+- (a922a23)
+
 ## [2.1.0] - 2026-08-21
 
 ### Added
 
 - feat: add a native provider so the Periodic Notes plugin is optional (b437809)
 - (c504f52)
+
+### Other
+
+- [skip ci] Update version to v2.1.0 (fd3cca6)
 
 ## [2.0.2] - 2026-08-21
 
