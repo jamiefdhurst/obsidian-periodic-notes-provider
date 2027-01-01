@@ -51,6 +51,11 @@ export declare abstract class PeriodicNote {
     getUnit(): unitOfTime.StartOf;
     protected getDate(): Moment;
     /**
+     * Gets the date that a new note is named from, which is the start of the
+     * period unless a note type needs otherwise.
+     */
+    protected getNamingDate(): Moment;
+    /**
      * Creates a new periodic note for the current time period.
      *
      * @returns A promise that resolves to the created TFile

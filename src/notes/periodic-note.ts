@@ -66,6 +66,14 @@ export abstract class PeriodicNote {
   }
 
   /**
+   * Gets the date that a new note is named from, which is the start of the
+   * period unless a note type needs otherwise.
+   */
+  protected getNamingDate(): Moment {
+    return this.getDate();
+  }
+
+  /**
    * Creates a new periodic note for the current time period.
    *
    * @returns A promise that resolves to the created TFile
@@ -76,7 +84,7 @@ export abstract class PeriodicNote {
    * ```
    */
   async create(): Promise<TFile> {
-    const date: Moment = this.getDate();
+    const date: Moment = this.getNamingDate();
     const note = await this.config.createNote(date);
     if (!note) {
       throw new Error(`Failed to create ${this.config.unit} note`);

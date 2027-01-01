@@ -14,6 +14,7 @@ This can be used to extend the same functionality in other plugins for Obsidian,
 - Supports the existing (v0.0.17) and upcoming (v1.0.0-beta) versions of the Periodic Notes plugin
 - Respects settings from both apps and translates these for the resulting plugin
 - Provides a consistent interface to query and create notes within both plugins
+- Follows ISO or locale weeks for weekly notes, depending on which the format uses
 - Works without the Periodic Notes plugin installed, falling back to native defaults
 
 ## The Periodic Notes plugin is optional
