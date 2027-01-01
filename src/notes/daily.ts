@@ -1,4 +1,4 @@
-import { createDailyNote, getAllDailyNotes, getDailyNote } from 'obsidian-daily-notes-interface';
+import { createDailyNote, getDailyNote } from 'obsidian-daily-notes-interface';
 import { PeriodicNote } from './periodic-note';
 
 /**
@@ -27,7 +27,6 @@ export class DailyNote extends PeriodicNote {
       unit: 'day',
       maxPrevious: 30,
       createNote: createDailyNote,
-      getAllNotes: getAllDailyNotes,
       getNote: getDailyNote,
     });
   }

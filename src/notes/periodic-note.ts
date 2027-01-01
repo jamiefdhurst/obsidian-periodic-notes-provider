@@ -1,16 +1,22 @@
 import { Moment, unitOfTime } from 'moment';
 import { moment, TAbstractFile, type TFile } from 'obsidian';
+import { getPeriodicNoteSettings } from 'obsidian-daily-notes-interface';
+import { getAllNotes } from './get-all-notes';
 
 const CREATE_TIME_GAP_MS = 15000;
+
+/**
+ * The unit of time that each note type covers
+ */
+export type PeriodicNoteUnit = 'day' | 'week' | 'month' | 'quarter' | 'year';
 
 /**
  * Configuration for a periodic note type
  */
 interface PeriodicNoteConfig {
-  unit: unitOfTime.DurationConstructor;
+  unit: PeriodicNoteUnit;
   maxPrevious: number;
   createNote: (date: Moment) => Promise<TFile | undefined>;
-  getAllNotes: () => Record<string, TFile>;
   getNote: (date: Moment, allNotes: Record<string, TFile>) => TFile | undefined;
 }
 
@@ -40,8 +46,32 @@ export function checkCreateTime(file: TFile): boolean {
 export abstract class PeriodicNote {
   constructor(private config: PeriodicNoteConfig) {}
 
-  private getDate(): Moment {
-    return moment().startOf(this.config.unit);
+  /**
+   * Gets the moment unit that this note's period starts and ends on.
+   * Use this rather than assuming a unit, as weekly notes can follow either the
+   * locale's week or the ISO week, depending on their format.
+   *
+   * @returns The unit, for use with moment's startOf and endOf
+   * @example
+   * ```typescript
+   * const weekly = new WeeklyNote();
+   * const lastDay = moment().endOf(weekly.getUnit());
+   * ```
+   */
+  getUnit(): unitOfTime.StartOf {
+    return this.config.unit;
+  }
+
+  protected getDate(): Moment {
+    return moment().startOf(this.getUnit());
+  }
+
+  /**
+   * Gets the date that a new note is named from, which is the start of the
+   * period unless a note type needs otherwise.
+   */
+  protected getNamingDate(): Moment {
+    return this.getDate();
   }
 
   /**
@@ -55,10 +85,11 @@ export abstract class PeriodicNote {
    * ```
    */
   async create(): Promise<TFile> {
-    const start: Moment = this.getDate().clone().startOf(this.config.unit);
-    const note = await this.config.createNote(start);
+    const date: Moment = this.getNamingDate();
+    const note = await this.config.createNote(date);
     if (!note) {
-      throw new Error(`Failed to create ${this.config.unit} note`);
+      const name = date.format(getPeriodicNoteSettings(this.config.unit)?.format);
+      throw new Error(`Failed to create ${this.config.unit} note '${name}'`);
     }
     return note;
   }
@@ -75,7 +106,7 @@ export abstract class PeriodicNote {
    * ```
    */
   getAllPaths(): string[] {
-    const allNotes: Record<string, TFile> = this.config.getAllNotes();
+    const allNotes: Record<string, TFile> = getAllNotes(this.config.unit);
 
     return Object.entries(allNotes).map(([_, file]) => file.path);
   }
@@ -91,7 +122,7 @@ export abstract class PeriodicNote {
    * ```
    */
   getCurrent(): TFile | undefined {
-    return this.config.getNote(this.getDate(), this.config.getAllNotes());
+    return this.config.getNote(this.getDate(), getAllNotes(this.config.unit));
   }
 
   /**
@@ -124,7 +155,7 @@ export abstract class PeriodicNote {
   getPrevious(): TFile | undefined {
     let date: Moment = this.getDate().clone().subtract(1, this.config.unit);
     const limit = date.clone().subtract(this.config.maxPrevious, this.config.unit);
-    const allNotes: Record<string, TFile> = this.config.getAllNotes();
+    const allNotes: Record<string, TFile> = getAllNotes(this.config.unit);
     let note: TFile | undefined;
     do {
       note = this.config.getNote(date, allNotes);
@@ -147,11 +178,7 @@ export abstract class PeriodicNote {
    * ```
    */
   isPresent(): boolean {
-    const start: Moment = this.getDate().clone().startOf(this.config.unit);
-    const allNotes: Record<string, TFile> = this.config.getAllNotes();
-    const note: TFile | undefined = this.config.getNote(start, allNotes);
-
-    return !!note;
+    return !!this.getCurrent();
   }
 
   /**
@@ -168,7 +195,10 @@ export abstract class PeriodicNote {
    * ```
    */
   isValid(file: TAbstractFile): boolean {
-    const note: TFile | undefined = this.config.getNote(this.getDate(), this.config.getAllNotes());
+    const note: TFile | undefined = this.config.getNote(
+      this.getDate(),
+      getAllNotes(this.config.unit)
+    );
 
     if (!note) {
       return false;
